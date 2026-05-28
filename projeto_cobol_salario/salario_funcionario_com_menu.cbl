@@ -1,0 +1,121 @@
+>>SOURCE FORMAT FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CALCULO-SALARIO-MENU.
+AUTHOR. Laura e Leticia.
+
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-NOME-FUNCIONARIO        PIC X(60) VALUE SPACES.
+01 WS-SALARIO-INFORMADO       PIC X(20) VALUE SPACES.
+01 WS-TEMPO-INFORMADO         PIC X(03) VALUE SPACES.
+
+01 WS-SALARIO-BASE            PIC S9(07)V99 VALUE 0.
+01 WS-TEMPO-EMPRESA           PIC S99 VALUE 0.
+01 WS-PERCENTUAL-BONUS        PIC 99 VALUE 0.
+01 WS-VALOR-BONUS             PIC 9(07)V99 VALUE 0.
+01 WS-SALARIO-FINAL           PIC 9(08)V99 VALUE 0.
+
+01 WS-SALARIO-BASE-EDITADO    PIC ZZZZZZZ9.99.
+01 WS-BONUS-EDITADO           PIC ZZZZZZZ9.99.
+01 WS-SALARIO-FINAL-EDITADO   PIC ZZZZZZZ9.99.
+01 WS-PERCENTUAL-EDITADO      PIC Z9.
+
+01 WS-OPCAO                   PIC X VALUE SPACE.
+01 WS-DADOS-VALIDOS           PIC X VALUE "N".
+
+PROCEDURE DIVISION.
+MAIN-PROCEDURE.
+    PERFORM UNTIL WS-OPCAO = "2"
+        PERFORM EXIBE-MENU
+        EVALUATE WS-OPCAO
+            WHEN "1"
+                PERFORM ENTRADA-DADOS
+                PERFORM VALIDA-DADOS
+                IF WS-DADOS-VALIDOS = "S"
+                    PERFORM CALCULA-BONUS
+                    PERFORM CALCULA-SALARIO
+                    PERFORM EXIBE-RESULTADO
+                ELSE
+                    DISPLAY "Dados invalidos. Tente novamente."
+                END-IF
+            WHEN "2"
+                DISPLAY "Programa encerrado."
+            WHEN OTHER
+                DISPLAY "Opcao invalida. Escolha 1 ou 2."
+        END-EVALUATE
+    END-PERFORM
+    STOP RUN.
+
+EXIBE-MENU.
+    DISPLAY " "
+    DISPLAY "============================================"
+    DISPLAY "      CALCULO DE SALARIO FINAL - COBOL      "
+    DISPLAY "============================================"
+    DISPLAY "1 - Calcular salario final"
+    DISPLAY "2 - Sair"
+    DISPLAY "Escolha uma opcao: "
+    ACCEPT WS-OPCAO.
+
+ENTRADA-DADOS.
+    MOVE "N" TO WS-DADOS-VALIDOS
+    DISPLAY " "
+    DISPLAY "Informe o nome do funcionario: "
+    ACCEPT WS-NOME-FUNCIONARIO
+
+    DISPLAY "Informe o salario base. Exemplo: 2500.00"
+    ACCEPT WS-SALARIO-INFORMADO
+    COMPUTE WS-SALARIO-BASE = FUNCTION NUMVAL(WS-SALARIO-INFORMADO)
+
+    DISPLAY "Informe o tempo de empresa em anos: "
+    ACCEPT WS-TEMPO-INFORMADO
+    COMPUTE WS-TEMPO-EMPRESA = FUNCTION NUMVAL(WS-TEMPO-INFORMADO).
+
+VALIDA-DADOS.
+    IF WS-NOME-FUNCIONARIO = SPACES
+        DISPLAY "O nome do funcionario e obrigatorio."
+        MOVE "N" TO WS-DADOS-VALIDOS
+    ELSE
+        IF WS-SALARIO-BASE <= 0
+            DISPLAY "O salario base deve ser maior que zero."
+            MOVE "N" TO WS-DADOS-VALIDOS
+        ELSE
+            IF WS-TEMPO-EMPRESA < 0
+                DISPLAY "O tempo de empresa nao pode ser negativo."
+                MOVE "N" TO WS-DADOS-VALIDOS
+            ELSE
+                MOVE "S" TO WS-DADOS-VALIDOS
+            END-IF
+        END-IF
+    END-IF.
+
+CALCULA-BONUS.
+    IF WS-TEMPO-EMPRESA <= 1
+        MOVE 5 TO WS-PERCENTUAL-BONUS
+    ELSE
+        IF WS-TEMPO-EMPRESA >= 2 AND WS-TEMPO-EMPRESA <= 5
+            MOVE 10 TO WS-PERCENTUAL-BONUS
+        ELSE
+            MOVE 15 TO WS-PERCENTUAL-BONUS
+        END-IF
+    END-IF
+
+    COMPUTE WS-VALOR-BONUS =
+        WS-SALARIO-BASE * WS-PERCENTUAL-BONUS / 100.
+
+CALCULA-SALARIO.
+    COMPUTE WS-SALARIO-FINAL = WS-SALARIO-BASE + WS-VALOR-BONUS.
+
+EXIBE-RESULTADO.
+    MOVE WS-SALARIO-BASE TO WS-SALARIO-BASE-EDITADO
+    MOVE WS-VALOR-BONUS TO WS-BONUS-EDITADO
+    MOVE WS-SALARIO-FINAL TO WS-SALARIO-FINAL-EDITADO
+    MOVE WS-PERCENTUAL-BONUS TO WS-PERCENTUAL-EDITADO
+
+    DISPLAY " "
+    DISPLAY "============ RESULTADO DO CALCULO ============"
+    DISPLAY "Nome: " FUNCTION TRIM(WS-NOME-FUNCIONARIO)
+    DISPLAY "Salario base: R$ " WS-SALARIO-BASE-EDITADO
+    DISPLAY "Bonus aplicado: " WS-PERCENTUAL-EDITADO "%"
+    DISPLAY "Valor do bonus: R$ " WS-BONUS-EDITADO
+    DISPLAY "Salario final: R$ " WS-SALARIO-FINAL-EDITADO
+    DISPLAY "==============================================".
